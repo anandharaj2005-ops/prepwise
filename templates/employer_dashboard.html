@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %} Employer Command Center {% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 class="glow-text">Recruitment Hub</h1>
+            <p style="color: var(--text-muted);">Welcome back, <span style="color: var(--accent);">{{
+                    current_user.username
+                    }}</span>. Manage your workforce deployment.</p>
+        </div>
+        <a href="{{ url_for('jd_forge') }}" class="btn btn-primary" style="padding: 0.6rem 1.2rem; font-size: 0.9rem;">
+            🛠️ AI JD Forge
+        </a>
+    </div>
+
+    <!-- Employer Stats -->
+    <div class="dashboard-grid"
+        style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 3rem;">
+        <div class="card animate-in delay-1">
+            <h3 style="color: var(--text-muted); font-size: 0.9rem; text-transform: uppercase;">Active Listings</h3>
+            <div style="font-size: 3rem; font-weight: 700; color: var(--primary); margin: 0.5rem 0;">{{ jobs|length }}
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.8rem;">Live Opportunities</p>
+        </div>
+
+    </div>
+
+    <!-- Talent Network Analytics -->
+    <div style="margin-bottom: 3rem;">
+        <h2 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem;">
+            Talent Network <span
+                style="font-size: 0.8rem; background: var(--primary); color: white; padding: 4px 10px; border-radius: 20px;">{{
+                total_seekers }} Candidates</span>
+        </h2>
+        <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+            {% for role, count in talent_pool.items() %}
+            <div class="card" style="text-align: center; padding: 1.5rem;">
+                <div
+                    style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.5rem;">
+                    {{ role }}</div>
+                <div style="font-size: 2rem; font-weight: 800; color: var(--accent);">{{ count }}</div>
+                <div style="font-size: 0.7rem; color: var(--text-muted);">Available in Network</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div style="display: block; max-width: 600px; margin: 0 auto;">
+        <!-- Post Job Section -->
+        <div class="card animate-in delay-3">
+            <h3 style="margin-bottom: 1.5rem; color: var(--text-main);">Deploy New Role</h3>
+            <form action="{{ url_for('post_job') }}" method="POST">
+                <div class="mb-3">
+                    <label class="form-label text-muted">Company Name</label>
+                    <input type="text" name="company" class="form-control" required
+                        style="background: var(--bg-glass); border-color: var(--border-light); color: var(--text-main);">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted">Role Title</label>
+                    <input type="text" name="role" class="form-control" required
+                        style="background: var(--bg-glass); border-color: var(--border-light); color: var(--text-main);">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted">Category (SDE, UI/UX, etc.)</label>
+                    <input type="text" name="category" class="form-control" required
+                        style="background: var(--bg-glass); border-color: var(--border-light); color: var(--text-main);">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted">Location</label>
+                    <input type="text" name="location" class="form-control" required
+                        style="background: var(--bg-glass); border-color: var(--border-light); color: var(--text-main);">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted">External Apply Link</label>
+                    <input type="url" name="link" class="form-control" placeholder="https://..."
+                        style="background: var(--bg-glass); border-color: var(--border-light); color: var(--text-main);">
+                </div>
+                <button type="submit" class="btn btn-primary w-100" style="margin-top: 1rem;">Protocol: Post
+                    Listing</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

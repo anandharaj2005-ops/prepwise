@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+
+{% block title %} Home{% endblock %}
+
+{% block container_class %}no-padding{% endblock %}
+
+{% block content %}
+<div class="hero hero-home">
+    <div class="hero-left">
+        <h1 class="hero-heading" id="hero-looping-text">Get<br>Your Job<br>With Us!</h1>
+        <div class="studio-btn-group reveal-on-scroll" style="transition-delay: 0.3s; margin-top: 2rem;">
+            {% if current_user.is_authenticated %}
+                <button id="exploreServicesBtn" class="studio-btn liquid-btn" style="cursor: pointer; z-index: 10;">
+                    <span>Explore Services</span>
+                    <div class="liquid"></div>
+                </button>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="studio-btn">Join Now</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="portrait-wrapper">
+        <img src="{{ url_for('static', filename='ai_hero_visual.png') }}" class="hero-portrait" alt="Neural AI Visual">
+        <div class="eye-overlay"></div>
+        <div style="position: absolute; top: 15%; right: -20px; font-size: 3rem; color: #F9C5B7;">✹</div>
+    </div>
+
+    <div class="vertical-panel">
+        <div class="dot-pattern">⁝⁝⁝</div>
+        <div class="slanted-text">PrepWise</div>
+        <div style="font-size: 2rem; margin-top: 1rem;"></div>
+    </div>
+</div>
+
+<!-- Achievement Section -->
+<section class="achievement-section">
+    <h2 class="achievement-heading" id="typing-achievement-heading">5+ Service Provided<br>RESULTS-DRIVEN APPROACH.</h2>
+    <p class="achievement-subtext" id="typing-achievement-subtext">"Our metrics-driven approach boosts the user skill sets and confidence."</p>
+
+    <div class="overlapping-cards-row reveal-on-scroll" data-stagger="true">
+        <div class="stagger-item">
+            <div class="neo-card-studio card-green">
+                <div class="card-icon">📄</div>
+                <h3>RESUME<br>ANALYZE</h3>
+            </div>
+        </div>
+        <div class="stagger-item">
+            <div class="neo-card-studio card-yellow">
+                <div class="card-icon">🎙️</div>
+                <h3>MOCK<br>INTERVIEW</h3>
+            </div>
+        </div>
+        <div class="stagger-item">
+            <div class="neo-card-studio card-orange">
+                <div class="card-icon">🧠</div>
+                <h3>SKILL<br>MATRIX</h3>
+            </div>
+        </div>
+        <div class="stagger-item">
+            <div class="neo-card-studio card-blue">
+                <div class="card-icon">🎯</div>
+                <h3>JOB<br>MATCHING</h3>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Service Marquee Ticker -->
+<div class="service-marquee">
+    <div class="marquee-track-studio">
+        <span class="marquee-item-studio">Mock Interview</span>
+        <span class="marquee-item-studio">Skill Matrix</span>
+        <span class="marquee-item-studio">Resume Analyze</span>
+        <span class="marquee-item-studio">Job Uplink</span>
+        <span class="marquee-item-studio">Coding Terminal</span>
+        <span class="marquee-item-studio">Brand Architect</span>
+        <!-- Duplicated for seamless loop -->
+        <span class="marquee-item-studio">Mock Interview</span>
+        <span class="marquee-item-studio">Skill Matrix</span>
+        <span class="marquee-item-studio">Resume Analyze</span>
+        <span class="marquee-item-studio">Job Uplink</span>
+        <span class="marquee-item-studio">Coding Terminal</span>
+        <span class="marquee-item-studio">Brand Architect</span>
+    </div>
+</div>
+
+<!-- Services Flow Section (Zigzag) -->
+<section class="services-flow-section">
+    <!-- Step 1 -->
+    <div class="flow-step">
+        <div class="flow-img-wrapper">
+            <img src="{{ url_for('static', filename='flow_step_1.png') }}" alt="Skill Matters Mockup">
+        </div>
+        <div class="flow-info reveal-on-scroll">
+            <h2>SKILL MATTERS.</h2>
+            <p>Designing a user-friendly interface for building your professional portfolio that revolutionizes your job search.</p>
+        </div>
+        <!-- Thick solid arrow 1 -->
+        <svg class="flow-arrow arrow-1" viewBox="0 0 100 100">
+            <!-- Outer Outline (White) -->
+            <path d="M10,10 C45,10 65,35 45,35 C25,35 45,75 90,90" stroke="white" stroke-width="6" fill="none" stroke-linecap="round" />
+            <path d="M78,80 L90,90 L82,102" stroke="white" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Inner Center Line (Black) -->
+            <path d="M10,10 C45,10 65,35 45,35 C25,35 45,75 90,90" stroke="black" stroke-width="1.5" fill="none" stroke-linecap="round" />
+            <path d="M78,80 L90,90 L82,102" stroke="black" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="flow-step">
+        <div class="flow-img-wrapper">
+            <img src="{{ url_for('static', filename='flow_step_2.png') }}" alt="Task Management Mockup">
+        </div>
+        <div class="flow-info reveal-on-scroll">
+            <h2>TASK MANAGEMENT.</h2>
+            <p>Developing an intuitive and efficient UI for an interview prep tracker that streamlines your preparation and boosts success.</p>
+        </div>
+        <!-- Thick solid arrow 2 -->
+        <svg class="flow-arrow arrow-2" viewBox="0 0 100 100">
+            <!-- Outer Outline (White) -->
+            <path d="M10,10 C45,10 65,35 45,35 C25,35 45,75 90,90" stroke="white" stroke-width="6" fill="none" stroke-linecap="round" />
+            <path d="M78,80 L90,90 L82,102" stroke="white" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Inner Center Line (Black) -->
+            <path d="M10,10 C45,10 65,35 45,35 C25,35 45,75 90,90" stroke="black" stroke-width="1.5" fill="none" stroke-linecap="round" />
+            <path d="M78,80 L90,90 L82,102" stroke="black" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="flow-step">
+        <div class="flow-img-wrapper">
+            <img src="{{ url_for('static', filename='flow_step_3.png') }}" alt="Career Journey Mockup">
+        </div>
+        <div class="flow-info reveal-on-scroll">
+            <h2>CAREER TRIP!</h2>
+            <p>Designing an immersive and engaging UI for a career roadmap that showcases your goals and experiences, encouraging you to explore more.</p>
+        </div>
+        <!-- Thick solid arrow 3 -->
+        <svg class="flow-arrow arrow-3" viewBox="0 0 100 100" style="left: 48%; rotate: -20deg;">
+            <!-- Outer Outline (White) -->
+            <path d="M10,10 C45,10 65,35 45,35 C25,35 45,75 90,90" stroke="white" stroke-width="6" fill="none" stroke-linecap="round" />
+            <path d="M78,80 L90,90 L82,102" stroke="white" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Inner Center Line (Black) -->
+            <path d="M10,10 C45,10 65,35 45,35 C25,35 45,75 90,90" stroke="black" stroke-width="1.5" fill="none" stroke-linecap="round" />
+            <path d="M78,80 L90,90 L82,102" stroke="black" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="flow-step">
+        <div class="flow-img-wrapper">
+            <img src="{{ url_for('static', filename='flow_step_4.png') }}" alt="Hiring Platform Mockup">
+        </div>
+        <div class="flow-info reveal-on-scroll">
+            <h2>HIRING PLATFORM.</h2>
+            <p>Building a user-friendly and visually appealing interface for a hiring platform that connects job seekers with top-tier employers.</p>
+        </div>
+    </div>
+</section>
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    function initTypingAnimation(selector, delayBetweenChars = 0.05) {
+        const elements = document.querySelectorAll(selector)
+        
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    const text = el.getAttribute('data-typing-text') || el.innerHTML;
+                    el.innerHTML = '';
+                    el.style.opacity = '1'; // Ensure element is visible
+                    
+                    const temp = document.createElement('div');
+                    temp.innerHTML = text;
+                    
+                    const nodes = Array.from(temp.childNodes);
+                    let charIndex = 0;
+                    
+                    nodes.forEach(node => {
+                        if (node.nodeType === Node.TEXT_NODE) {
+                            const chars = node.textContent.split('');
+                            chars.forEach(char => {
+                                if (char.trim() === '') {
+                                    el.appendChild(document.createTextNode(char));
+                                } else {
+                                    const span = document.createElement('span');
+                                    span.textContent = char;
+                                    span.className = 'typing-char';
+                                    span.style.animationDelay = `${charIndex * delayBetweenChars}s`;
+                                    el.appendChild(span);
+                                    charIndex++;
+                                }
+                            });
+                        } else if (node.nodeName === 'BR') {
+                            el.appendChild(document.createElement('br'));
+                        } else {
+                            el.appendChild(node.cloneNode(true));
+                        }
+                    });
+                    
+                    obs.unobserve(el); // Only animate once
+                }
+            });
+        }, observerOptions);
+
+        elements.forEach(el => {
+            // Store original content if not already stored
+            if (!el.getAttribute('data-typing-text')) {
+                el.setAttribute('data-typing-text', el.innerHTML);
+            }
+            el.innerHTML = ''; // Clear initially
+            el.style.opacity = '0'; // Hide initially if using observer
+            observer.observe(el);
+        });
+    }
+
+    function initLoopingTypography(selector, delayBetweenChars = 0.1) {
+        const elements = document.querySelectorAll(selector);
+        
+        elements.forEach(el => {
+            const text = el.getAttribute('data-typing-text') || el.innerHTML;
+            el.setAttribute('data-typing-text', text);
+            el.innerHTML = '';
+            el.style.opacity = '1';
+
+            const temp = document.createElement('div');
+            temp.innerHTML = text;
+            
+            const nodes = Array.from(temp.childNodes);
+            let charIndex = 0;
+            
+            nodes.forEach(node => {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    const chars = node.textContent.split('');
+                    chars.forEach(char => {
+                        if (char.trim() === '') {
+                            el.appendChild(document.createTextNode(char));
+                        } else {
+                            const span = document.createElement('span');
+                            span.textContent = char;
+                            span.className = 'hero-looping-v2';
+                            span.style.animationDelay = `${charIndex * delayBetweenChars}s`;
+                            el.appendChild(span);
+                            charIndex++;
+                        }
+                    });
+                } else if (node.nodeName === 'BR') {
+                    el.appendChild(document.createElement('br'));
+                } else {
+                    el.appendChild(node.cloneNode(true));
+                }
+            });
+        });
+    }
+
+    // Initialize for Hero Heading (Looping), PrepWise, and Achievement Section
+    initLoopingTypography('#hero-looping-text', 0.1);
+    initTypingAnimation('.slanted-text', 0.1);
+    initTypingAnimation('#typing-achievement-heading', 0.04);
+    initTypingAnimation('#typing-achievement-subtext', 0.02);
+
+    // Liquid Button functionality
+    const exploreBtn = document.getElementById('exploreServicesBtn');
+    if (exploreBtn) {
+        exploreBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if(exploreBtn.classList.contains('animating')) return; // Prevent double click
+
+            exploreBtn.classList.add('animating');
+
+            // Wait 1.5s for liquid animation to complete
+            setTimeout(() => {
+                // Scroll to top to ensure navbar is visible
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                // Wait for scroll then pop the menu
+                setTimeout(() => {
+                    const servicesContainer = document.getElementById('servicesContainer');
+                    const servicesTrigger = document.getElementById('servicesTrigger');
+                    
+                    if (servicesTrigger && servicesContainer) {
+                        // Very good highlighting animation for the widget
+                        servicesContainer.style.transition = "transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease, background 0.4s ease";
+                        servicesContainer.style.transform = "scale(1.2)";
+                        servicesContainer.style.boxShadow = "0 0 30px rgba(0,0,0,0.15)";
+                        servicesContainer.style.background = "rgba(0,0,0,0.05)";
+                        servicesContainer.style.borderRadius = "50%";
+
+                        setTimeout(() => {
+                            servicesContainer.style.transform = "scale(1)";
+                            servicesContainer.style.background = "transparent";
+                            servicesContainer.style.boxShadow = "none";
+                            
+                            // Open dropdown automatically
+                            servicesTrigger.click();
+                            
+                            // Reset the liquid button eventually if needed (optional)
+                            setTimeout(() => { exploreBtn.classList.remove('animating'); }, 2000);
+                        }, 500); // Highlight peak duration
+                    }
+                }, 400); // 400ms for smooth scroll delay
+            }, 1500); // Time it takes to fill liquid
+        });
+    }
+});
+</script>
+{% endblock %}
+
+
+

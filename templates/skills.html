@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %} Skill Matrix{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <div class="page-header">
+        <div
+            style="display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 1rem;">
+            <a href="{{ url_for('services') }}" class="btn btn-secondary" style="position: absolute; left: 0; padding: 0.5rem 1rem; font-size: 0.8rem; display: flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                EXIT MODULE
+            </a>
+
+            <h1 class="glow-text">Skill Matrix</h1>
+        </div>
+        <p style="color: var(--text-muted);">Initialize new neural pathways or enhance existing modules.</p>
+    </div>
+
+    <!-- Active Skills -->
+    <h2 style="color: var(--primary); margin-bottom: 1rem;">Active Modules</h2>
+    <div class="dashboard-grid">
+        {% for skill in active_skills %}
+        <div style="position: relative;" class="animate-in delay-{{ loop.index }}">
+            <a href="{{ url_for('skill_detail', skill_id=skill.id) }}" class="card"
+                style="text-decoration: none; display: block; height: 100%;">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem; color: var(--accent);">⚡</div>
+                <h3>{{ skill.skill_name }}</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Level: {{ skill.level }}</p>
+                <div class="progress-bar"
+                    style="background: rgba(255,255,255,0.1); height: 4px; border-radius: 2px; margin-top: 1rem;">
+                    <div style="width: 20%; height: 100%; background: var(--accent);"></div>
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.5rem;">Status: In Progress</p>
+            </a>
+
+            <!-- Delete Button (Float) -->
+            <form action="{{ url_for('delete_skill', skill_id=skill.id) }}" method="POST"
+                style="position: absolute; top: 1rem; right: 1rem; z-index: 10;"
+                onsubmit="return confirm('Are you sure you want to delete this skill pathway? all chat history will be lost.');">
+                <button type="submit" title="Delete Pathway"
+                    style="background: none; border: none; color: var(--text-muted); padding: 5px; cursor: pointer; transition: color 0.3s;"
+                    onmouseover="this.style.color='#ff4444'" onmouseout="this.style.color='var(--text-muted)'">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                </button>
+            </form>
+        </div>
+        {% else %}
+        <div class="card" style="grid-column: 1 / -1; text-align: center; opacity: 0.7;">
+            <p>No active skill modules found. Initialize one below.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Completed Skills -->
+    {% if completed_skills %}
+    <h2 style="color: var(--accent); margin-top: 3rem; margin-bottom: 1rem;">Completed Pathways</h2>
+    <div class="dashboard-grid">
+        {% for skill in completed_skills %}
+        <div style="position: relative;" class="animate-in delay-{{ loop.index }}">
+            <a href="{{ url_for('skill_detail', skill_id=skill.id) }}" class="card"
+                style="text-decoration: none; display: block; height: 100%; border-color: var(--accent); background: rgba(16, 185, 129, 0.05);">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem; filter: drop-shadow(0 0 5px rgba(255,215,0,0.8));">🎖️</div>
+                <h3>{{ skill.skill_name }}</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Mastered</p>
+                <div class="progress-bar"
+                    style="background: rgba(255,255,255,0.1); height: 4px; border-radius: 2px; margin-top: 1rem;">
+                    <div style="width: 100%; height: 100%; background: var(--accent); box-shadow: 0 0 10px var(--accent);"></div>
+                </div>
+                <p style="color: var(--accent); font-size: 0.8rem; margin-top: 0.5rem; font-weight: bold;">Status: Completed</p>
+            </a>
+
+            <!-- Delete Button (Float) -->
+            <form action="{{ url_for('delete_skill', skill_id=skill.id) }}" method="POST"
+                style="position: absolute; top: 1rem; right: 1rem; z-index: 10;"
+                onsubmit="return confirm('Are you sure you want to delete this completed pathway?');">
+                <button type="submit" title="Delete Pathway"
+                    style="background: none; border: none; color: var(--text-muted); padding: 5px; cursor: pointer; transition: color 0.3s;"
+                    onmouseover="this.style.color='#ff4444'" onmouseout="this.style.color='var(--text-muted)'">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                </button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Add New Skill -->
+    <div class="card animate-in delay-2"
+        style="margin-top: 3rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+        <h3 style="color: var(--text-main); margin-bottom: 1rem;">Initialize New Pathway</h3>
+        <form method="POST" style="display: flex; gap: 1rem;">
+            <input type="text" name="skill_name" placeholder="e.g. React, Machine Learning, Go" required
+                style="flex: 1;">
+            <button type="submit" class="btn btn-primary" style="white-space: nowrap;">Generate Roadmap</button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

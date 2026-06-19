@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Admin Dashboard</h2>
+
+        <!-- Add Admin Form -->
+        <form action="{{ url_for('admin_panel') }}" method="POST" class="d-flex gap-2">
+            <input type="text" name="new_admin_username" class="form-control" placeholder="Promote User to Admin"
+                required>
+            <button type="submit" class="btn btn-primary">Add Admin</button>
+        </form>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <span>Registered Standard Users</span>
+            <span class="badge bg-light text-dark">{{ users|length }} Users</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">User Details</th>
+                            <th>Status</th>
+                            <th>Activity</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr class="user-row">
+                            <td class="ps-4">
+                                <div class="fw-bold">{{ user.username }}</div>
+                                <div class="text-muted small">ID: {{ user.id }}</div>
+                                {% if user.email %}
+                                <div class="text-muted small">{{ user.email }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user.is_blocked %}
+                                <span class="badge bg-danger">Blocked</span>
+                                {% else %}
+                                <span class="badge bg-success">Active</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="small">Interviews: {{ user.interviews|length if user.interviews else 0 }}</div>
+                                <div class="small">Skills: {{ user.skills|length if user.skills else 0 }}</div>
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group" role="group">
+                                    {% if user.is_blocked %}
+                                    <form action="{{ url_for('unblock_user', user_id=user.id) }}" method="post"
+                                        class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-success action-btn">
+                                            Unblock
+                                        </button>
+                                    </form>
+                                    {% else %}
+                                    <form action="{{ url_for('block_user', user_id=user.id) }}" method="post"
+                                        class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-warning action-btn">
+                                            Block
+                                        </button>
+                                    </form>
+                                    {% endif %}
+
+                                    <form action="{{ url_for('delete_user', user_id=user.id) }}" method="post"
+                                        class="d-inline ms-2"
+                                        onsubmit="return confirm('Permanently delete {{ user.username }}?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger action-btn">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">No standard users found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .user-row {
+        transition: background-color 0.2s ease-in-out;
+    }
+
+    .user-row:hover {
+        background-color: rgba(255, 255, 255, 0.05) !important;
+        transform: translateX(2px);
+    }
+
+    /* Force Table Transparency for Dark Theme */
+    .table {
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--text-main);
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .table-light {
+        --bs-table-bg: rgba(255, 255, 255, 0.1);
+        --bs-table-color: white;
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .action-btn {
+        transition: transform 0.1s;
+        min-width: 80px;
+    }
+
+    .action-btn:hover {
+        transform: scale(1.05);
+    }
+
+    .btn-group form {
+        display: inline-block;
+    }
+
+    /* Ensure text visibility */
+    td {
+        color: #fff !important;
+    }
+
+    .text-muted {
+        color: #aaa !important;
+    }
+</style>
+{% endblock %}

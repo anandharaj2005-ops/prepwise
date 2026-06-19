@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %} AI Application Pack{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <div class="page-header">
+        <div
+            style="display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 1rem;">
+            <a href="{{ url_for('home') }}" class="btn btn-secondary" style="position: absolute; left: 0; padding: 0.5rem 1rem; font-size: 0.8rem; display: flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                EXIT MODULE
+            </a>
+
+            <h1 class="glow-text">AI Application Pack</h1>
+        </div>
+        <p style="color: var(--text-muted);">Custom-crafted documents for <strong>{{ job.role }}</strong> at <strong>{{
+                job.company }}</strong>.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+        <!-- Cover Letter Section -->
+        <div class="card animate-in delay-1" style="display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h3 style="color: var(--primary); margin: 0;">Cover Letter</h3>
+                <button class="btn btn-sm btn-secondary copy-btn" data-target="cover-letter-text">Copy Text</button>
+            </div>
+            <div id="cover-letter-text"
+                style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-light); padding: 1.5rem; border-radius: 8px; color: var(--text-main); line-height: 1.6; font-size: 0.95rem; white-space: pre-wrap; flex-grow: 1;">
+                {{ cover_letter }}
+            </div>
+        </div>
+
+        <!-- Referral Email Section -->
+        <div class="card animate-in delay-2" style="display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h3 style="color: var(--accent); margin: 0;">Referral Email</h3>
+                <button class="btn btn-sm btn-secondary copy-btn" data-target="referral-email-text">Copy Text</button>
+            </div>
+            <div id="referral-email-text"
+                style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-light); padding: 1.5rem; border-radius: 8px; color: var(--text-main); line-height: 1.6; font-size: 0.95rem; white-space: pre-wrap; flex-grow: 1;">
+                {{ referral_email }}
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 3rem;">
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.5rem;">
+            💡 Tip: Always review and personalize these drafts before sending!
+        </p>
+        <a href="{{ job.link }}" target="_blank" class="btn btn-primary"
+            style="padding: 1rem 3rem; font-weight: 700; border-radius: 30px;">
+            Apply Now &rarr;
+        </a>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-target');
+            const text = document.getElementById(targetId).innerText;
+
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = btn.innerText;
+                btn.innerText = 'Copied!';
+                btn.classList.add('btn-primary');
+                btn.classList.remove('btn-secondary');
+
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.classList.remove('btn-primary');
+                    btn.classList.add('btn-secondary');
+                }, 2000);
+            });
+        });
+    });
+</script>
+
+<style>
+    @media (max-width: 992px) {
+        div[style*="grid-template-columns: 1fr 1fr"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+{% endblock %}

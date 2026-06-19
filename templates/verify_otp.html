@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-lg border-0 fade-in-up">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <h3 class="fw-bold">Security Verification</h3>
+                    <p class="text-muted">Enter the 6-digit code sent to you.</p>
+                </div>
+
+                <form method="POST">
+                    <div class="mb-4">
+                        <input type="text" name="otp" class="form-control form-control-lg text-center letter-spacing-2"
+                            placeholder="X X X X X X" maxlength="6" required
+                            style="letter-spacing: 0.5em; font-size: 1.5rem;">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Verify Code</button>
+                </form>
+
+                <div class="text-center mt-3">
+                    <small class="text-muted">Code expires in 5 minutes.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .letter-spacing-2 {
+        letter-spacing: 0.2em;
+    }
+
+    .fade-in-up {
+        animation: fadeInUp 0.5s ease-out;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}

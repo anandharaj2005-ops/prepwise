@@ -1,0 +1,286 @@
+{% extends 'base.html' %}
+
+{% block title %}Application Tracker{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <div class="page-header" style="text-align: center; margin-bottom: 3rem; position: relative;">
+        <a href="{{ url_for('home') }}" class="back-link" style="position: absolute; left: 0; top: 0; padding: 0.5rem 1rem; font-size: 0.8rem; display: flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            EXIT MODULE
+        </a>
+
+        <h1 class="glow-text">Smart Tracker</h1>
+        <p style="color: var(--text-muted);">Manage your career pipeline with precision and neural insights.</p>
+    </div>
+
+    <!-- Kanban Grid -->
+    <div class="kanban-grid">
+        <!-- Saved Jobs Column -->
+        <div class="kanban-column" id="col-saved">
+            <div class="column-header">
+                <span class="status-badge" style="background: rgba(96, 165, 250, 0.2); color: #60a5fa;">Saved</span>
+                <span class="count">{{ saved_jobs|length }}</span>
+            </div>
+            <div class="column-content">
+                {% for job in saved_jobs %}
+                <div class="kanban-card card animate-in delay-{{ loop.index }}" data-job-id="{{ job.id }}">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem;">{{ job.company }}</h4>
+                    <p style="font-weight: 600; font-size: 0.9rem; margin-bottom: 0.8rem;">{{ job.role }}</p>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <span class="tag">📍 {{ job.location }}</span>
+                    </div>
+                    <div style="margin-top: 1.2rem; display: flex; gap: 0.5rem;">
+                        <button onclick="applyJob('{{ job.id }}')" class="btn btn-sm btn-primary"
+                            style="flex: 1;">Apply</button>
+                    </div>
+                </div>
+                {% endfor %}
+                {% if not saved_jobs %}
+                <div class="empty-state">No saved jobs</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Applied Column -->
+        <div class="kanban-column" id="col-applied">
+            <div class="column-header">
+                <span class="status-badge"
+                    style="background: rgba(16, 185, 129, 0.2); color: var(--accent);">Applied</span>
+                <span class="count">{{ applications|selectattr('status', 'equalto', 'Applied')|list|length }}</span>
+            </div>
+            <div class="column-content">
+                {% for app in applications if app.status == 'Applied' %}
+                <div class="kanban-card card active-job" data-app-id="{{ app.id }}">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem;">{{ app.job.company }}</h4>
+                    <p style="font-weight: 600; font-size: 0.9rem; margin-bottom: 0.8rem;">{{ app.job.role }}</p>
+                    <div class="status-controls">
+                        <select onchange="updateStatus('{{ app.id }}', this.value)" class="status-select">
+                            <option value="Applied" selected>Applied</option>
+                            <option value="Interviewing">Interviewing</option>
+                            <option value="Offer">Offer</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Interviewing Column -->
+        <div class="kanban-column" id="col-interviewing">
+            <div class="column-header">
+                <span class="status-badge"
+                    style="background: rgba(244, 114, 182, 0.2); color: #f472b6;">Interviewing</span>
+                <span class="count">{{ applications|selectattr('status', 'equalto', 'Interviewing')|list|length
+                    }}</span>
+            </div>
+            <div class="column-content">
+                {% for app in applications if app.status == 'Interviewing' %}
+                <div class="kanban-card card active-job pulse-border" data-app-id="{{ app.id }}">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem;">{{ app.job.company }}</h4>
+                    <p style="font-weight: 600; font-size: 0.9rem; margin-bottom: 0.8rem;">{{ app.job.role }}</p>
+                    <div class="status-controls">
+                        <select onchange="updateStatus('{{ app.id }}', this.value)" class="status-select">
+                            <option value="Applied">Applied</option>
+                            <option value="Interviewing" selected>Interviewing</option>
+                            <option value="Offer">Offer</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Offer Column -->
+        <div class="kanban-column" id="col-offer">
+            <div class="column-header">
+                <span class="status-badge"
+                    style="background: rgba(16, 185, 129, 0.4); color: #10b981; border: 1px solid var(--accent);">Offer</span>
+                <span class="count">{{ applications|selectattr('status', 'equalto', 'Offer')|list|length }}</span>
+            </div>
+            <div class="column-content">
+                {% for app in applications if app.status == 'Offer' %}
+                <div class="kanban-card card offer-win" data-app-id="{{ app.id }}" style="border-color: var(--accent);">
+                    <div class="win-icon">🏆</div>
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem;">{{ app.job.company }}</h4>
+                    <p style="font-weight: 600; font-size: 0.9rem; margin-bottom: 0.8rem;">{{ app.job.role }}</p>
+                    <div class="status-controls">
+                        <select onchange="updateStatus('{{ app.id }}', this.value)" class="status-select">
+                            <option value="Applied">Applied</option>
+                            <option value="Interviewing">Interviewing</option>
+                            <option value="Offer" selected>Offer</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .kanban-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+        align-items: flex-start;
+    }
+
+    .kanban-column {
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 16px;
+        padding: 1.5rem;
+        border: 1px solid var(--border-light);
+        min-height: 500px;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .column-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .count {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        background: rgba(255, 255, 255, 0.05);
+        padding: 2px 8px;
+        border-radius: 8px;
+    }
+
+    .kanban-card {
+        padding: 1.2rem;
+        margin-bottom: 1rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        position: relative;
+    }
+
+    .kanban-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .tag {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        background: rgba(255, 255, 255, 0.05);
+        padding: 2px 8px;
+        border-radius: 4px;
+    }
+
+    .status-select {
+        width: 100%;
+        background: #0d0d1a;
+        border: 1px solid var(--border-light);
+        color: var(--text-main);
+        padding: 0.5rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        margin-top: 0.5rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin-top: 2rem;
+        font-style: italic;
+    }
+
+    .pulse-border {
+        border: 1px solid #f472b6 !important;
+        animation: card-pulse 2s infinite;
+    }
+
+    .offer-win {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(0, 0, 0, 0.2)) !important;
+    }
+
+    .win-icon {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        font-size: 1.5rem;
+        filter: drop-shadow(0 0 5px gold);
+    }
+
+    @keyframes card-pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(244, 114, 182, 0.4);
+        }
+
+        70% {
+            box-shadow: 0 0 0 10px rgba(244, 114, 182, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(244, 114, 182, 0);
+        }
+    }
+</style>
+
+<script>
+    function applyJob(jobId) {
+        if (!confirm("Ready to apply? This will move the job to your 'Applied' column.")) return;
+
+        fetch(`/apply_job/${jobId}`, { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    if (window.confetti) {
+                        confetti({
+                            particleCount: 100,
+                            spread: 70,
+                            origin: { y: 0.6 },
+                            colors: ['#10b981', '#ffffff']
+                        });
+                    }
+                    setTimeout(() => location.reload(), 1500);
+                }
+            });
+    }
+
+    function updateStatus(appId, newStatus) {
+        fetch(`/update_application_status/${appId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    if (newStatus === 'Offer' && window.confetti) {
+                        confetti({
+                            particleCount: 200,
+                            spread: 160,
+                            origin: { y: 0.5 }
+                        });
+                        setTimeout(() => location.reload(), 2000);
+                    } else {
+                        location.reload();
+                    }
+                }
+            });
+    }
+</script>
+{% endblock %}

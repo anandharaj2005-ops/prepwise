@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %} Skill Assessment {% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <div class="page-header">
+        <div
+            style="display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 1rem;">
+            <a href="{{ url_for('services') }}" class="btn btn-secondary" style="position: absolute; left: 0; padding: 0.5rem 1rem; font-size: 0.8rem; display: flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                EXIT MODULE
+            </a>
+
+            <h1 class="glow-text">Neural Evaluation</h1>
+        </div>
+        <p style="color: var(--text-muted);">Assessing proficiency in <strong>{{ module_name }}</strong>.</p>
+    </div>
+
+    {% if mode == 'quiz' %}
+    <form method="POST" class="card delay-1" style="max-width: 800px; margin: 2rem auto; padding: 2rem;">
+        {% for q in quiz %}
+        <div style="margin-bottom: 2.5rem; border-bottom: 1px solid var(--border-light); padding-bottom: 1.5rem;">
+            <h3 style="color: var(--text-main); font-size: 1.1rem; margin-bottom: 1.5rem;">{{ loop.index }}. {{
+                q.question }}</h3>
+            <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+                {% for option in q.options %}
+                <label class="assessment-option"
+                    style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: rgba(255,255,255,0.03); border: 1px solid var(--border-light); border-radius: 8px; cursor: pointer; transition: all 0.2s;">
+                    <input type="radio" name="q{{ loop.parent.index0 }}" value="{{ option }}" required
+                        style="accent-color: var(--primary);">
+                    <span style="color: var(--text-main);">{{ option }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+        <div style="text-align: center;">
+            <button type="submit" class="btn btn-primary"
+                style="padding: 1rem 4rem; font-weight: 700; border-radius: 30px;">
+                Finalize Assessment
+            </button>
+        </div>
+    </form>
+
+    {% elif mode == 'result' %}
+    <div class="card delay-1" style="max-width: 800px; margin: 2rem auto; text-align: center; padding: 3rem;">
+        {% if passed %}
+        <div style="font-size: 4rem; margin-bottom: 1rem;">🏆</div>
+        <h2 style="color: var(--accent); margin-bottom: 0.5rem;">Assessment Passed!</h2>
+        <p style="font-size: 1.5rem; font-weight: 700;">Score: {{ score }}/5</p>
+
+        {% if new_badge %}
+        <div class="badge-reward"
+            style="margin-top: 2rem; padding: 2rem; background: rgba(16, 185, 129, 0.1); border: 2px solid var(--accent); border-radius: 12px; animation: glow 2s infinite alternate;">
+            <p style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px;">New
+                Badge Earned</p>
+            <h3 style="color: white; margin: 0.5rem 0;">{{ new_badge }}</h3>
+            <div style="font-size: 2rem;">🎖️</div>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div style="font-size: 4rem; margin-bottom: 1rem;">🧩</div>
+        <h2 style="color: #ef4444; margin-bottom: 0.5rem;">Assessment Not Passed</h2>
+        <p style="font-size: 1.5rem; font-weight: 700;">Score: {{ score }}/5</p>
+        <p style="color: var(--text-muted);">You need at least 4/5 to earn the badge. Review the module and try again!
+        </p>
+        {% endif %}
+
+        <div style="margin-top: 3rem; text-align: left;">
+            <h3 style="margin-bottom: 1.5rem;">Review Summary:</h3>
+            {% for res in results %}
+            <div
+                style="margin-bottom: 1.5rem; padding: 1.5rem; background: rgba(255,255,255,0.02); border-radius: 10px; border-left: 4px solid {{ 'var(--accent)' if res.is_correct else '#ef4444' }};">
+                <p style="font-weight: 600; margin-bottom: 0.8rem;">Q: {{ res.question }}</p>
+                <p style="font-size: 0.9rem; color: {{ 'var(--accent)' if res.is_correct else '#ef4444' }};">
+                    Your Answer: {{ res.user_ans or 'No Answer' }}
+                </p>
+                {% if not res.is_correct %}
+                <p style="font-size: 0.9rem; color: var(--accent); margin-top: 4px;">Correct Answer: {{ res.correct_ans
+                    }}</p>
+                {% endif %}
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 8px; font-style: italic;">{{
+                    res.explanation }}</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <a href="{{ url_for('skill_detail', skill_id=skill.id) }}" class="btn btn-secondary"
+            style="margin-top: 2rem;">Return to Roadmap</a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .assessment-option:hover {
+        background: rgba(255, 255, 255, 0.07) !important;
+        border-color: var(--primary) !important;
+    }
+
+    .assessment-option:has(input:checked) {
+        background: rgba(16, 185, 129, 0.1) !important;
+        border-color: var(--accent) !important;
+    }
+
+    @keyframes glow {
+        from {
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+        }
+
+        to {
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.5);
+        }
+    }
+</style>
+{% endblock %}

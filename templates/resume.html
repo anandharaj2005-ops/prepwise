@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+
+{% block title %} Resume Analyzer{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <div class="page-header">
+        <div
+            style="display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 1rem;">
+            <a href="{{ url_for('services') }}" class="btn btn-secondary" style="position: absolute; left: 0; padding: 0.5rem 1rem; font-size: 0.8rem; display: flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                EXIT MODULE
+            </a>
+
+            <h1 class="glow-text">Resume Optimization</h1>
+        </div>
+        <p style="color: var(--text-muted); text-align: center;">Upload your Resume for Analysis.</p>
+    </div>
+
+    <div class="card {{ 'shake-animation' if shake else '' }}" style="max-width: 800px; margin: 5rem auto 0 auto;">
+        {% if error %}
+        <div class="error-message animate-in">
+            <span style="font-size: 2rem;">🙅‍♂️</span><br>
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <!-- ALWAYS SHOW UPLOADED RESUME IF IT EXISTS -->
+        {% if uploaded_resume %}
+        <div class="uploaded-resume-card animate-in" style="margin-bottom: 2rem; padding: 1.5rem; border: 2px dashed var(--accent); border-radius: 12px; background: rgba(0,0,0,0.02); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <div style="font-size: 2rem;">📄</div>
+                <div>
+                    <h4 style="margin: 0; color: var(--text-main);">{{ uploaded_resume.original_name }}</h4>
+                    <p style="margin: 0; font-size: 0.85rem; color: var(--accent);">Uploaded & Ready for Analysis</p>
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+                <a href="{{ url_for('view_resume') }}" target="_blank" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem; display: flex; align-items: center; justify-content: center;">View</a>
+                <a href="{{ url_for('download_resume') }}" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem; display: flex; align-items: center; justify-content: center;">Download</a>
+                <form action="{{ url_for('delete_resume') }}" method="POST" style="margin: 0;">
+                    <button type="submit" class="btn btn-secondary" style="background: #ef4444; color: white; padding: 0.5rem 1rem; border-color: #ef4444; font-size: 0.85rem;" onclick="return confirm('Are you sure you want to delete this resume?');">Delete</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if result %}
+        <!-- STRUCTURED RESULT DISPLAY (BRIGHTENED) -->
+        <div class="analysis-result animate-in" style="text-align: left; background: #ffffff; padding: 2.5rem; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); border: 1px solid var(--border-light);">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-light); padding-bottom: 1rem; margin-bottom: 2rem;">
+                <h2 style="color: var(--accent); margin: 0;">Analysis Report</h2>
+                <div style="text-align: right;">
+                    <div style="font-size: 0.9rem; color: var(--text-muted);">ATS Score</div>
+                    <div
+                        style="font-size: 2.5rem; font-weight: 800; color: {{ 'var(--accent)' if result.score >= 70 else '#ffcc00' if result.score >= 40 else '#ff4d4d' }};">
+                        {{ result.score }}/100
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <h4 style="color: var(--primary); margin-bottom: 1rem;">⚡ Strengths</h4>
+                    <ul style="list-style: none; padding: 0;">
+                        {% for item in result.strengths %}
+                        <li style="margin-bottom: 0.5rem; padding-left: 1.5rem; position: relative;">
+                            <span style="position: absolute; left: 0; color: var(--accent);">✔</span>
+                            {{ item }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <h4 style="color: #ffcc00; margin-bottom: 1rem;">⚠ Improvements</h4>
+                    <ul style="list-style: none; padding: 0;">
+                        {% for item in result.weaknesses %}
+                        <li style="margin-bottom: 0.5rem; padding-left: 1.5rem; position: relative;">
+                            <span style="position: absolute; left: 0; color: #ffcc00;">!</span>
+                            {{ item }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h4 style="color: #60a5fa; margin-bottom: 1rem;">💡 AI Suggestions</h4>
+                <div style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 8px;">
+                    <ul style="list-style: none; padding: 0; margin: 0;">
+                        {% for item in result.suggestions %}
+                        <li style="margin-bottom: 0.8rem; display: flex; gap: 0.8rem;">
+                            <span>👉</span>
+                            <span>{{ item }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            {% if result.rewritten_summary %}
+            <div class="mb-4 animate-in delay-1">
+                <h4 style="color: var(--accent); margin-bottom: 1rem;">✨ Rewritten Profile Summary</h4>
+                <div
+                    style="background: rgba(16, 185, 129, 0.1); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--accent); color: var(--text-main);">
+                    <p style="margin: 0; line-height: 1.6;">{{ result.rewritten_summary }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if result.experience_improvements %}
+            <div class="mb-4 animate-in delay-2">
+                <h4 style="color: #a78bfa; margin-bottom: 1rem;">🚀 Experience Enhancements</h4>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    {% for item in result.experience_improvements %}
+                    <div
+                        style="background: rgba(0,0,0,0.03); padding: 1rem; border-radius: 8px; border-left: 3px solid #a78bfa;">
+                        <div
+                            style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem; text-decoration: line-through;">
+                            {{ item.original }}</div>
+                        <div style="color: var(--text-main); font-weight: 500;">
+                            <span style="color: var(--accent); margin-right: 0.5rem;">➔</span>
+                            {{ item.improved }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div style="margin-top: 2rem; text-align: right;">
+                <a href="{{ url_for('resume') }}" class="btn btn-secondary">Analyze Another</a>
+            </div>
+        </div>
+
+        {% elif analysis %}
+        <!-- FALLBACK FOR LEGACY STRING RESULTS -->
+        <div class="analysis-result animate-in">
+            <h2
+                style="color: var(--accent); border-bottom: 1px solid var(--border-light); padding-bottom: 1rem; margin-bottom: 1rem;">
+                Analysis Report</h2>
+            <div class="report-content" style="white-space: pre-wrap; color: var(--text-muted); line-height: 1.8;">{{
+                analysis }}</div>
+            <div style="margin-top: 2rem; text-align: right;">
+                <a href="{{ url_for('resume') }}" class="btn btn-secondary">Analyze Another</a>
+            </div>
+        </div>
+
+        {% else %}
+
+        <form method="POST" enctype="multipart/form-data" class="upload-form animate-in">
+            <div id="drop-area" class="file-drop-area"
+                style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 3rem; border: 2px dotted #000; border-radius: 12px; transition: all 0.3s ease; background: #FFF;">
+                <span class="choose-file-button" style="margin-bottom: 1rem; font-weight: bold; color: #000;">Select Document</span>
+                <span id="file-msg" class="file-message" style="color: var(--text-muted);">or drag and drop
+                    PDF/DOCX</span>
+                <input id="file-input" class="file-input" type="file" name="file" accept=".pdf,.docx"
+                    style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; opacity: 0; cursor: pointer; z-index: 10;">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1.5rem;">Initiate
+                Scan</button>
+        </form>
+
+        <script>
+            const dropArea = document.getElementById('drop-area');
+            const fileInput = document.getElementById('file-input');
+            const fileMsg = document.getElementById('file-msg');
+
+            // Visual feedback for drag and drop
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, highlight, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, unhighlight, false);
+            });
+
+            function highlight(e) {
+                dropArea.style.borderColor = 'var(--accent)';
+                dropArea.style.background = 'rgba(255,255,255,0.05)';
+            }
+
+            function unhighlight(e) {
+                dropArea.style.borderColor = 'var(--border-light)';
+                dropArea.style.background = 'transparent';
+            }
+
+            // Handle file selection (Click or Drop)
+            fileInput.addEventListener('change', function () {
+                if (this.files && this.files[0]) {
+                    fileMsg.textContent = "Selected: " + this.files[0].name;
+                    fileMsg.style.color = "var(--accent)";
+                    fileMsg.style.fontWeight = "bold";
+                }
+            });
+
+            // Handle Drop on the div itself (redirect to input)
+            dropArea.addEventListener('drop', handleDrop, false);
+
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                fileInput.files = files; // Assign dropped files to input
+
+                // Trigger change event manually
+                const event = new Event('change');
+                fileInput.dispatchEvent(event);
+            }
+
+        </script>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

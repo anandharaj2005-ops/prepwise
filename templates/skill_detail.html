@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %} Skill Roadmap{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <div class="page-header">
+        <div
+            style="display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 1rem;">
+            <a href="{{ url_for('skills') }}" style="position: absolute; left: 0; color: var(--text-muted);">&larr;
+                Matrix</a>
+            <h1 class="glow-text">{{ skill.skill_name }} Protocol</h1>
+        </div>
+        <p style="color: var(--text-muted);">Level: <span style="color: var(--accent);">{{ skill.level }}</span></p>
+    </div>
+
+    <div style="max-width: 800px; margin: 0 auto;">
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 2rem;">
+            <a href="{{ url_for('skill_practice', skill_id=skill.id) }}" class="btn btn-primary">
+                <span>Start Simulation</span>
+                <span style="margin-left: 0.5rem;">🎮</span>
+            </a>
+        </div>
+
+        <div class="tech-tree" style="display: flex; flex-direction: column; align-items: center; gap: 3rem; padding: 2rem 0; position: relative;">
+            
+            <div style="position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; background: var(--border-light); transform: translateX(-50%); z-index: 0;"></div>
+
+            {% for level, modules in roadmap.items() %}
+            <div style="text-align: center; z-index: 1; width: 100%; position: relative;">
+                
+                <h2 style="color: var(--bg-dark); background: var(--accent); display: inline-block; padding: 0.5rem 2rem; border-radius: 30px; margin-bottom: 2rem; text-transform: uppercase; font-size: 1.1rem; letter-spacing: 2px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); font-weight: bold;">
+                    {{ level }} Level
+                </h2>
+
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 3rem;">
+                {% for module in modules %}
+                    {% set is_completed = skill.badges and module.module in skill.badges %}
+                    <div class="card animate-in delay-{{ loop.index }}"
+                        style="width: 80%; max-width: 500px; position: relative; z-index: 1; 
+                               border: 2px solid {{ 'var(--primary)' if is_completed else 'var(--border-light)' }};
+                               {{ 'box-shadow: 0 0 20px rgba(99, 102, 241, 0.2); background: rgba(99, 102, 241, 0.05);' if is_completed else '' }}
+                               margin-left: {{ '25%' if loop.index % 2 == 0 else '-25%' }};
+                               transform: translateY({{ loop.index * 10 }}px);">
+                        
+                        <div style="position: absolute; top: 50%; 
+                                    {{ 'left: -32%;' if loop.index % 2 == 0 else 'right: -32%;' }} 
+                                    width: 32%; height: 4px; 
+                                    background: {{ 'var(--primary)' if is_completed else 'var(--border-light)' }}; z-index: -1;">
+                        </div>
+                        <div style="position: absolute; top: 50%; 
+                                    {{ 'left: -32%; transform: translate(-50%, -50%);' if loop.index % 2 == 0 else 'right: -32%; transform: translate(50%, -50%);' }}
+                                    width: 16px; height: 16px; border-radius: 50%; 
+                                    background: {{ 'var(--primary)' if is_completed else 'var(--bg-dark)' }}; 
+                                    border: 3px solid {{ 'var(--primary)' if is_completed else 'var(--border-light)' }};
+                                    {{ 'box-shadow: 0 0 10px var(--primary);' if is_completed else '' }}">
+                        </div>
+
+                        <!-- FIXED: color: var(--text-main) dynamic instead of hardcoded white -->
+                        <h3 style="color: var(--text-main); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.8rem;">
+                            {{ module.module }}
+                            {% if is_completed %}
+                            <span title="Badge Earned" style="font-size: 1.2rem; filter: drop-shadow(0 0 5px rgba(255,215,0,0.8));">🎖️</span>
+                            {% endif %}
+                        </h3>
+                        <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem;">{{ module.desc }}</p>
+
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <a href="{{ url_for('skill_learn', skill_id=skill.id, level=level, module_name=module.module) }}"
+                                class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">
+                                {{ 'Review Core' if is_completed else 'Start Learning &rarr;' }}
+                            </a>
+                            <a href="{{ url_for('skill_assessment', skill_id=skill.id, level=level, module_name=module.module) }}"
+                                class="btn btn-sm"
+                                style="font-size: 0.8rem; padding: 0.4rem 0.8rem; border: 1px solid var(--accent); color: var(--accent);">
+                                Target Assessment
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Export to Resume Strategy -->
+        <div style="margin-top: 4rem; text-align: center; border-top: 1px solid var(--border-light); padding-top: 3rem;">
+            <p style="color: var(--text-muted); margin-bottom: 1rem;">Mastered this skill protocol?</p>
+            <form action="{{ url_for('export_skill_to_resume', skill_id=skill.id) }}" method="POST">
+                <button type="submit" class="btn btn-primary press-btn" style="padding: 1rem 3rem; font-size: 1.1rem; box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4); display: flex; align-items: center; justify-content: center; gap: 0.8rem; margin: 0 auto; transition: all 0.3s ease;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    EXPORT TO RESUME &rarr;
+                </button>
+            </form>
+            <p style="font-size: 0.8rem; color: rgba(128,128,128,0.6); margin-top: 0.5rem;">AI will optimally weave these tools into your saved resume.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

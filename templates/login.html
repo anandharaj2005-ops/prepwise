@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %} Login{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="card auth-box animate-in">
+        <h2 style="text-align: center; margin-bottom: 2rem; color: var(--primary);">Login</h2>
+
+
+        <form method="POST">
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Username</label>
+                <input type="text" name="username" required placeholder="Enter your username">
+            </div>
+
+            <div class="mb-5">
+                <label class="form-label">Password</label>
+                <div class="password-container">
+                    <input type="password" name="password" id="passwordInput" class="form-control"
+                        placeholder="Enter Your Password" required>
+                    <button type="button" class="password-toggle" id="togglePassword">
+                        <svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: center; margin-top: 2.5rem; margin-bottom: 2rem;">
+                <button type="submit" class="btn btn-primary" style="padding: 0.8rem 3rem; border-radius: 8px; font-weight: 700;">Login</button>
+            </div>
+
+
+
+            <script>
+                document.getElementById('togglePassword').addEventListener('click', function () {
+                    const passwordInput = document.getElementById('passwordInput');
+                    const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                    passwordInput.setAttribute('type', type);
+
+                    this.innerHTML = type === 'password'
+                        ? `<svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          </svg>`
+                        : `<svg class="eye-off-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                          </svg>`;
+                });
+            </script>
+            <div style="text-align: center; margin-bottom: 2.5rem;">
+                <a href="{{ url_for('forgot_password') }}" style="color: var(--text-muted); font-size: 0.9rem;">Forgot
+                    Password?</a>
+            </div>
+
+            <div style="display: flex; align-items: center; margin: 2rem 0 2.5rem 0;">
+                <div style="flex: 1; height: 1px; background: var(--border);"></div>
+                <span style="padding: 0 1rem; color: var(--text-muted); font-size: 0.8rem;">OR</span>
+                <div style="flex: 1; height: 1px; background: var(--border);"></div>
+            </div>
+
+
+            <div style="display: flex; justify-content: center;">
+                <button type="button" id="googleLoginBtn" class="btn btn-secondary" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: white; color: #333; border: 1px solid #ddd; padding: 0.8rem 2rem; border-radius: 8px; font-weight: 600;">
+                    <svg width="18" height="18" viewBox="0 0 18 18"><path d="M17.64 9.2c0-.63-.06-1.25-.16-1.84H9v3.49h4.84a4.14 4.14 0 0 1-1.8 2.71v2.26h2.91c1.71-1.58 2.69-3.9 2.69-6.62z" fill="#4285F4"/><path d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.91-2.26c-.8.54-1.83.86-3.05.86-2.34 0-4.33-1.58-5.04-3.71H.95v2.33C2.43 15.99 5.46 18 9 18z" fill="#34A853"/><path d="M3.96 10.71A5.41 5.41 0 0 1 3.65 9c0-.6.11-1.17.31-1.71V4.96H.95A8.99 8.99 0 0 0 0 9c0 1.45.35 2.82.95 4.04l3.01-2.33z" fill="#FBBC05"/><path d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.47.89 11.43 0 9 0 5.46 0 2.43 2.01.95 4.96L3.96 7.29C4.67 5.16 6.66 3.58 9 3.58z" fill="#EA4335"/></svg>
+                    Sign in with Google
+                </button>
+            </div>
+
+
+            <script>
+                // --- Firebase Configuration ---
+                // Replace this with your project's configuration from Firebase Console
+                const firebaseConfig = {
+                    apiKey: "AIzaSyB_1TAuCFXcyBuVmwL2zR3PmQB-2_goOJA",
+                    authDomain: "prepwise-c5715.firebaseapp.com",
+                    projectId: "prepwise-c5715",
+                    storageBucket: "prepwise-c5715.appspot.com",
+                    messagingSenderId: "453751249816",
+                    appId: "1:453751249816:web:de303f5bf9341538ade9ed"
+                };
+
+                // Initialize Firebase
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+
+                document.getElementById('googleLoginBtn').addEventListener('click', () => {
+                    const provider = new firebase.auth.GoogleAuthProvider();
+                    firebase.auth().signInWithPopup(provider)
+                        .then((result) => {
+                            // Get the ID token
+                            return result.user.getIdToken();
+                        })
+                        .then((idToken) => {
+                            // Send token to backend
+                            return fetch('/login/google', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify({ idToken: idToken })
+                            });
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                window.location.href = data.redirect;
+                            } else {
+                                alert('Login failed: ' + data.message);
+                            }
+                        })
+                        .catch((error) => {
+                            console.error('Error during Google login:', error);
+                            alert('An error occurred during sign in.');
+                        });
+                });
+            </script>
+
+
+        <div style="text-align: center; margin-top: 1.5rem;">
+            <p style="color: var(--text-muted); font-size: 0.9rem;">
+                New User? <a href="{{ url_for('register') }}" style="color: var(--accent);">Create Access ID</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

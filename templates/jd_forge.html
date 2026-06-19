@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %} AI JD Forge - PrepWise {% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <div class="page-header" style="position: relative;">
+        <a href="{{ url_for('employer_dashboard') }}" class="btn btn-secondary" style="position: absolute; left: 0; top: 0; padding: 0.5rem 1rem; font-size: 0.8rem; display: flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            EXIT MODULE
+        </a>
+        <h1 class="glow-text" style="text-align: center;">AI JD Forge</h1>
+        <p style="color: var(--text-muted); text-align: center;">Craft high-performance, AI-optimized job descriptions in seconds.</p>
+    </div>
+
+
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
+        <!-- JD Parameters -->
+        <div class="card" style="align-self: flex-start;">
+            <h3 style="margin-bottom: 1.5rem;">Forge Parameters</h3>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label text-muted">Target Role</label>
+                    <input type="text" name="role" class="form-control" placeholder="e.g. Senior Frontend Engineer"
+                        required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted">Company Context</label>
+                    <input type="text" name="company" class="form-control" placeholder="Company Name" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted">Role Category</label>
+                    <input type="text" name="category" class="form-control" placeholder="e.g. SDE, Design, AI" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100" style="margin-top: 1rem;">
+                    🚀 Generate Analysis
+                </button>
+            </form>
+        </div>
+
+        <!-- Generated Output -->
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem;">AI Generated Intelligence</h3>
+            {% if jd_content %}
+                <div id="jdOutput" data-content="{{ jd_content|tojson|forceescape }}"
+                    style="background: var(--bg-glass); padding: 2rem; border-radius: 12px; border: 1px solid var(--border-light); white-space: pre-wrap; line-height: 1.8; color: var(--text-main); font-family: 'Outfit', sans-serif;">
+                    {{ jd_content }}
+                </div>
+                <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                    <button class="btn btn-secondary" id="copyBtn">📋 Copy to Clipboard</button>
+                    <a href="{{ url_for('employer_dashboard') }}" class="btn btn-primary">Deployment Hub</a>
+                </div>
+            {% else %}
+            <div style="text-align: center; padding: 4rem; color: var(--text-muted);">
+                <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">⚡</span>
+                Enter role details to begin AI synthesis...
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const copyBtn = document.getElementById('copyBtn');
+    const output = document.getElementById('jdOutput');
+    
+    if (copyBtn && output) {
+        copyBtn.addEventListener('click', () => {
+            const content = JSON.parse(output.getAttribute('data-content'));
+            navigator.clipboard.writeText(content).then(() => {
+                alert("Copied to Clipboard!");
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

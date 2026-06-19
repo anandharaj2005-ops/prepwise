@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrepWise{% block title %}{% endblock %}</title>
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='Prepwise Logo Design.png') }}">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <!-- Motion Library -->
+
+    <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style_append.css') }}?v=3.0">
+</head>
+
+<body data-theme="{{ current_user.theme_preference if current_user.is_authenticated else 'dark' }}">
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="hamburger" id="mobile-menu-btn" aria-label="Toggle Menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <a href="{{ url_for('home') }}" id="prepwiseLogo" class="logo logo-center" style="font-size: 2rem; font-weight: 800;">
+            PrepWise
+        </a>
+
+        <div class="nav-links">
+            <div class="nav-left">
+                <a href="{{ url_for('home') }}" class="{{ 'active' if request.path == url_for('home') else '' }}">Home</a>
+                <a href="{{ url_for('about') }}" class="{{ 'active' if request.path == url_for('about') else '' }}">About Us</a>
+            </div>
+
+        <div class="nav-right" style="gap: 2rem; align-items: center; display: flex;">
+            <div class="nav-services-dropdown" id="servicesContainer">
+                <button class="btn" id="servicesTrigger" style="padding: 0.5rem; width: 44px; height: 44px; background: transparent; border: none; color: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center;" aria-label="Services" aria-haspopup="true" aria-expanded="false">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="5" cy="5" r="2"></circle>
+                        <circle cx="12" cy="5" r="2"></circle>
+                        <circle cx="19" cy="5" r="2"></circle>
+                        <circle cx="5" cy="12" r="2"></circle>
+                        <circle cx="12" cy="12" r="2"></circle>
+                        <circle cx="19" cy="12" r="2"></circle>
+                        <circle cx="5" cy="19" r="2"></circle>
+                        <circle cx="12" cy="19" r="2"></circle>
+                        <circle cx="19" cy="19" r="2"></circle>
+                    </svg>
+                </button>
+                <div class="services-tooltip" id="servicesTooltip">
+                    Click here for services
+                </div>
+                <div class="services-dropdown-content" id="servicesDropdown" style="right: 0; left: auto; transform-origin: top right;">
+                    <a href="{{ url_for('interview') }}" class="dropdown-item">
+                        <span class="item-icon">🎤</span>
+                        <div class="item-text">
+                            <span class="item-title">Mock Interview</span>
+                            <span class="item-desc">AI-powered technical drills</span>
+                        </div>
+                    </a>
+                    <a href="{{ url_for('skills') }}" class="dropdown-item">
+                        <span class="item-icon">🎯</span>
+                        <div class="item-text">
+                            <span class="item-title">Skill Matrix</span>
+                            <span class="item-desc">Personalized learning roadmap</span>
+                        </div>
+                    </a>
+                    <a href="{{ url_for('resume') }}" class="dropdown-item">
+                        <span class="item-icon">📝</span>
+                        <div class="item-text">
+                            <span class="item-title">Resume Analyzer</span>
+                            <span class="item-desc">ATS optimization & feedback</span>
+                        </div>
+                    </a>
+                    <a href="{{ url_for('jobs') }}" class="dropdown-item">
+                        <span class="item-icon">🚀</span>
+                        <div class="item-text">
+                            <span class="item-title">Job Uplink</span>
+                            <span class="item-desc">Direct matching with startups</span>
+                        </div>
+                    </a>
+                    <a href="{{ url_for('playground') }}" class="dropdown-item">
+                        <span class="item-icon">💻</span>
+                        <div class="item-text">
+                            <span class="item-title">Coding Terminal</span>
+                            <span class="item-desc">Interactive practice environment</span>
+                        </div>
+                    </a>
+                    <a href="{{ url_for('portfolio_builder') }}" class="dropdown-item">
+                        <span class="item-icon">💎</span>
+                        <div class="item-text">
+                            <span class="item-title">Brand Architect</span>
+                            <span class="item-desc">Professional portfolio builder</span>
+                        </div>
+                    </a>
+                    <a href="{{ url_for('tracker') }}" class="dropdown-item">
+                        <span class="item-icon">📊</span>
+                        <div class="item-text">
+                            <span class="item-title">Application Tracker</span>
+                            <span class="item-desc">Manage your career pipeline</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            {% if current_user.is_authenticated %}
+                {% if current_user.is_admin %}
+                <a href="{{ url_for('admin_panel') }}" class="{{ 'active' if request.path == url_for('admin_panel') else '' }}">Admin</a>
+                {% else %}
+                <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.path == url_for('dashboard') else '' }}">{{ current_user.username }}</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="{{ 'active' if request.path == url_for('login') else '' }}">Login</a>
+            {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container {% block container_class %}{% endblock %}" style="padding-bottom: 6rem; min-height: 80vh;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flashes">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+
+    <!-- Footer -->
+    <footer class="studio-footer reveal-on-scroll">
+        <div class="footer-container">
+            <!-- Brand Column -->
+            <div class="footer-col brand-col">
+                <h3 class="footer-logo-studio">PrepWise</h3>
+                <p class="footer-mission">Empowering your career with AI intelligence. Build, practice, and succeed.</p>
+                
+                <div class="social-links-studio">
+                    <a href="#" class="social-circle twitter" aria-label="Twitter">
+                        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path></svg>
+                    </a>
+                    <a href="#" class="social-circle facebook" aria-label="Facebook">
+                        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                    </a>
+                    <a href="#" class="social-circle instagram" aria-label="Instagram">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    </a>
+                    <a href="#" class="social-circle other" aria-label="LinkedIn">
+                        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+                    </a>
+                </div>
+
+                <div class="newsletter-box">
+                    <p class="newsletter-label">Sign up for personalized offers</p>
+                    <form class="newsletter-form-pill">
+                        <input type="email" placeholder="Enter your email">
+                        <button type="submit" aria-label="Subscribe">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Linkes Column -->
+            <div class="footer-col">
+                <h4 class="footer-header-studio">Linkes</h4>
+                <ul class="footer-list-studio">
+                    <li><a href="{{ url_for('home') }}">Home</a></li>
+                    <li><a href="#">Service</a></li>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <!-- Services Placeholder (User's original) -->
+            <div class="footer-col">
+                <h4 class="footer-header-studio">Services</h4>
+                <ul class="footer-list-studio">
+                    <li><a href="{{ url_for('resume') }}">Resume Analysis</a></li>
+                    <li><a href="{{ url_for('interview') }}">Mock Interviews</a></li>
+                    <li><a href="{{ url_for('skills') }}">Skill Assessment</a></li>
+                    <li><a href="{{ url_for('jobs') }}">Job Matching</a></li>
+                </ul>
+            </div>
+
+            <!-- Legal & Terms Column -->
+            <div class="footer-col">
+                <h4 class="footer-header-studio">Legal & Terms</h4>
+                <ul class="footer-list-studio">
+                    <li><a href="#">Privacy</a></li>
+                    <li><a href="#">Terms</a></li>
+                    <li><a href="#">Security</a></li>
+                    <li><a href="#">Cookie Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom-studio">
+            <p>&copy; 2026 PrepWise. Empowering careers everywhere.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        window.triggerConfetti = function () {
+            var duration = 3 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            var interval = setInterval(function () {
+                var timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                var particleCount = 50 * (timeLeft / duration);
+                // since particles fall down, start a bit higher than random
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Hide progress bar if visible
+            const bar = document.getElementById('page-progress-bar');
+            if (bar) {
+                bar.style.width = '100%';
+                setTimeout(() => {
+                    bar.classList.remove('active');
+                    bar.style.width = '0%';
+                }, 300);
+            }
+
+            const toggleBtn = document.getElementById('navThemeToggle');
+            if (toggleBtn) {
+                const sunIcon = toggleBtn.querySelector('.icon-sun');
+                const moonIcon = toggleBtn.querySelector('.icon-moon');
+
+                // Initial State Check
+                const currentTheme = document.body.getAttribute('data-theme');
+                if (currentTheme === 'light') {
+                    sunIcon.style.display = 'none';
+                    moonIcon.style.display = 'block';
+                }
+
+                toggleBtn.addEventListener('click', (e) => {
+                    const isDark = document.body.getAttribute('data-theme') !== 'light';
+                    const newTheme = isDark ? 'light' : 'dark';
+
+                    // Create overlay for ripple effect
+                    const overlay = document.createElement('div');
+                    overlay.classList.add('theme-transition-overlay');
+
+                    // Set color based on NEW theme background
+                    // Dark theme bg: #030014, Light theme bg: #f0f2f5
+                    overlay.style.background = newTheme === 'light' ? '#f0f2f5' : '#030014';
+
+                    // Position at button center
+                    const rect = toggleBtn.getBoundingClientRect();
+                    const x = rect.left + rect.width / 2;
+                    const y = rect.top + rect.height / 2;
+
+                    // Calculate required size (expand to cover screen)
+                    const size = Math.sqrt(window.innerWidth ** 2 + window.innerHeight ** 2) * 2;
+
+                    overlay.style.width = `${size}px`;
+                    overlay.style.height = `${size}px`;
+                    overlay.style.left = `${x - size / 2}px`;
+                    overlay.style.top = `${y - size / 2}px`;
+
+                    document.body.appendChild(overlay);
+
+                    // Force reflow
+                    overlay.offsetHeight;
+
+                    // Animate expansion
+                    overlay.style.transform = 'scale(1)';
+
+                    // Switch theme halfway through animation
+                    setTimeout(() => {
+                        document.body.setAttribute('data-theme', newTheme);
+
+                        // Icon Toggle
+                        if (newTheme === 'light') {
+                            sunIcon.style.display = 'none';
+                            moonIcon.style.display = 'block';
+                        } else {
+                            sunIcon.style.display = 'block';
+                            moonIcon.style.display = 'none';
+                        }
+
+                        // Save preference
+                        fetch('{{ url_for("update_theme") }}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({ theme: newTheme })
+                        });
+
+                        // Fade out overlay to reveal new content
+                        overlay.style.opacity = '0';
+                        setTimeout(() => {
+                            if (document.body.contains(overlay)) {
+                                document.body.removeChild(overlay);
+                            }
+                        }, 600); // Matches CSS transition time
+
+                    }, 300); // Wait for partial expansion
+                });
+            }
+        });
+
+        // Services Dropdown Logic
+        const servicesTrigger = document.getElementById('servicesTrigger');
+        const servicesDropdown = document.getElementById('servicesDropdown');
+        const container = document.getElementById('servicesContainer');
+
+        let isOpen = false;
+
+        const toggleDropdown = async (forceClose = false) => {
+            if (forceClose || isOpen) {
+                // Animate Close
+                await Motion.animate(servicesDropdown, { 
+                    opacity: 0, 
+                    y: -10, 
+                    scale: 0.95,
+                    display: 'none'
+                }, { 
+                    duration: 0.2, 
+                    easing: [0.16, 1, 0.3, 1] 
+                });
+                servicesDropdown.classList.remove('show');
+                isOpen = false;
+            } else {
+                // Animate Open
+                servicesDropdown.style.display = 'grid';
+                servicesDropdown.classList.add('show');
+                Motion.animate(servicesDropdown, { 
+                    opacity: 1, 
+                    y: 0, 
+                    scale: 1 
+                }, { 
+                    duration: 0.4, 
+                    easing: [0.16, 1, 0.3, 1] 
+                });
+                isOpen = true;
+            }
+        };
+
+        if (servicesTrigger) {
+            servicesTrigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleDropdown();
+            });
+        }
+
+        // Close when clicking outside
+        document.addEventListener('click', (e) => {
+            if (isOpen && !container.contains(e.target)) {
+                toggleDropdown(true);
+            }
+        });
+
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isOpen) {
+                toggleDropdown(true);
+            }
+        });
+
+        // Premium Logo Hover Confetti Popper
+        const logo = document.getElementById('prepwiseLogo');
+        if (logo) {
+            let lastConfettiTime = 0;
+            logo.addEventListener('mouseenter', (e) => {
+                const now = Date.now();
+                if (now - lastConfettiTime > 1500) { // Throttle to prevent lagging
+                    lastConfettiTime = now;
+                    const rect = logo.getBoundingClientRect();
+                    const originX = (rect.left + rect.width / 2) / window.innerWidth;
+                    const originY = (rect.top + rect.height / 2) / window.innerHeight;
+                    
+                    // Advanced Burst Pattern
+                    const count = 150;
+                    const defaults = {
+                        origin: { x: originX, y: originY },
+                        colors: ['#A1E3F9', '#C1BAFF', '#FFCFEF', '#000000'],
+                        zIndex: 10001
+                    };
+
+                    function fire(particleRatio, opts) {
+                        confetti(Object.assign({}, defaults, opts, {
+                            particleCount: Math.floor(count * particleRatio)
+                        }));
+                    }
+
+                    fire(0.25, { spread: 26, startVelocity: 55 });
+                    fire(0.2, { spread: 60 });
+                    fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+                    fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+                    fire(0.1, { spread: 120, startVelocity: 45 });
+                }
+            });
+        }
+
+        // Show Notification Tooltip for 4 seconds
+        setTimeout(() => {
+            const tooltip = document.getElementById('servicesTooltip');
+            if (tooltip) {
+                tooltip.classList.add('show');
+                setTimeout(() => {
+                    tooltip.classList.remove('show');
+                }, 4500); // visible for 4.5s
+            }
+        }, 1000); // wait 1s after page load
+
+    </script>
+    <!-- Global Morphing Loader -->
+    <div class="global-loader-overlay" id="globalPageLoader">
+        <div class="morph-loader-container">
+            <div class="morph-loader"></div>
+            <div class="morph-loader-shadow"></div>
+        </div>
+    </div>
+</body>
+
+</html>

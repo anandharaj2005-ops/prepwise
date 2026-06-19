@@ -1,0 +1,429 @@
+{% extends 'base.html' %}
+
+{% block title %} Mock Interview{% endblock %}
+
+{% block container_class %}wide-container{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <div class="page-header">
+        <div
+            style="display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 1rem;">
+            <a href="{{ url_for('services') }}" class="btn btn-secondary press-btn" style="position: absolute; left: 0; padding: 0.5rem 1rem; font-size: 0.8rem; display: flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                EXIT MODULE
+            </a>
+
+            <h1 class="glow-text">Mock Interview</h1>
+        </div>
+        <p style="color: var(--text-muted); text-align: center;">AI-Simulated Technical Exam (10 Questions)</p>
+    </div>
+
+    <!-- Centered Card Container with more top margin and bottom margin -->
+    <div style="display: flex; justify-content: center; align-items: flex-start; min-height: 80vh; padding-top: 2rem; margin-bottom: 4rem;">
+
+        <div class="card no-hover reveal-on-scroll" style="width: 100%; max-width: 1400px; padding: 2rem; flex: 1;">
+
+            {% if mode == 'result' %}
+            <!-- RESULT MODE -->
+            <div class="result-section text-center">
+                <!-- Gamification: Add Confetti Library -->
+                <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+                <script>
+                    document.addEventListener('DOMContentLoaded', () => {
+                        const score = {{ exam.total_score }};
+                        // Fire confetti if score is decent (>= 70)
+                        if (score >= 70) {
+                            var duration = 2.5 * 1000;
+                            var animationEnd = Date.now() + duration;
+                            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 100 };
+
+                            function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+
+                            var interval = setInterval(function() {
+                                var timeLeft = animationEnd - Date.now();
+                                if (timeLeft <= 0) { return clearInterval(interval); }
+                                var particleCount = 50 * (timeLeft / duration);
+                                confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } });
+                                confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } });
+                            }, 250);
+                        }
+                    });
+                </script>
+                <h2 style="color: var(--primary); margin-bottom: 1rem;">Exam Completed!</h2>
+                <div style="font-size: 3rem; font-weight: bold; color: var(--accent); margin-bottom: 1rem;">
+                    {{ exam.total_score }} / 100
+                </div>
+                <p style="color: var(--text-muted); margin-bottom: 2rem;">Here is how you performed:</p>
+
+                <div style="text-align: left; max-height: 400px; overflow-y: auto; padding-right: 1rem;">
+                    {% for q in exam.questions %}
+                    <div
+                        style="margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <strong style="color: var(--primary);">Q{{ q.difficulty }}</strong>
+                            <span class="badge" style="background: var(--surface);">Score: {{ q.score }}/10</span>
+                        </div>
+                        <p style="margin-bottom: 0.5rem;">{{ q.question_text }}</p>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;" class="user-answer-display" data-matched="{{ q.matched_keys | join(',') if q.matched_keys else '' }}">Your Answer: <span class="answer-text">{{ q.user_answer }}</span></p>
+                        
+                        {% if q.missed_keys %}
+                        <div style="margin-top: 0.5rem; margin-bottom: 0.5rem;">
+                            <strong style="color: #ff6b6b; font-size: 0.8rem;">Missed Keywords:</strong>
+                            {% for key in q.missed_keys %}
+                                <span style="display: inline-block; background: rgba(255,0,0,0.1); border: 1px solid rgba(255,0,0,0.3); color: #ff6b6b; padding: 2px 6px; border-radius: 12px; font-size: 0.75rem; margin-right: 4px;">{{ key }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div
+                            style="background: rgba(0,255,0,0.1); padding: 0.5rem; border-radius: 4px; border-left: 2px solid green; font-size: 0.9rem;">
+                            <strong>Feedback:</strong> {{ q.ai_feedback }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <a href="{{ url_for('interview') }}" class="btn btn-primary">Start New Exam</a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Dashboard</a>
+                </div>
+            </div>
+            
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    const answerDisplays = document.querySelectorAll('.user-answer-display');
+                    answerDisplays.forEach(display => {
+                        const matchedStr = display.getAttribute('data-matched');
+                        if (matchedStr) {
+                            const matchedKeys = matchedStr.split(',').filter(k => k.trim().length > 0);
+                            const answerSpan = display.querySelector('.answer-text');
+                            let html = answerSpan.textContent;
+                            
+                            // Sort keys by length descending to match longest phrases first
+                            matchedKeys.sort((a, b) => b.length - a.length);
+                            
+                            matchedKeys.forEach(key => {
+                                try {
+                                    // Escape regex specials
+                                    const safeKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                                    const regex = new RegExp(`(${safeKey})`, 'gi');
+                                    html = html.replace(regex, '<mark style="background: rgba(0,255,0,0.2); color: #22c55e; padding: 0 4px; border-radius: 4px; font-weight: bold;">$1</mark>');
+                                } catch(e) {}
+                            });
+                            answerSpan.innerHTML = html;
+                        }
+                    });
+                });
+            </script>
+
+            {% elif mode == 'question' %}
+            <!-- QUESTION MODE -->
+            <form method="POST" class="interview-form">
+                <input type="hidden" name="exam_id" value="{{ exam.id }}">
+                <input type="hidden" name="question" value="{{ question.question_text }}">
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <span style="color: var(--text-muted);">Question {{ exam.current_question_index + 1 }} of
+                        10</span>
+                    <span class="badge" style="background: var(--accent); color: black;">{{ question.difficulty
+                        }}</span>
+                </div>
+
+                <div style="margin-bottom: 2rem;">
+                    <h3 id="questionText" style="display: inline; color: black; line-height: 1.6; margin-right: 1rem;">{{ question.question_text }}</h3>
+                    
+                    <div style="display: inline-flex; align-items: center; gap: 0.5rem; vertical-align: bottom; margin-top: 0.5rem;">
+                        <select id="voiceSelect" class="voice-select-custom" style="max-width: 150px;">
+                            <option value="">Default Voice</option>
+                        </select>
+                        <button type="button" id="playQuestionBtn" aria-label="Play question" style="background: none; border: none; cursor: pointer; color: var(--text-muted); transition: color 0.2s;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 2rem; position: relative;">
+                    <label style="display: block; margin-bottom: 0.8rem; color: var(--text-muted);">Your Logic /
+                        Code:</label>
+                    <textarea name="user_answer" id="userAnswerTextarea" rows="6"
+                        style="width: 100%; background: rgba(0,0,0,0.3); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 1rem; font-family: monospace;"
+                        placeholder="Type your answer or code here..." required autofocus></textarea>
+
+                    <button type="button" id="voiceInputBtn"
+                        style="position: absolute; bottom: 10px; right: 10px; background: var(--bg-card); border: 1px solid var(--border-light); color: var(--text-muted); padding: 5px 10px; border-radius: 20px; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: var(--anim-fast); z-index: 5;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                            <line x1="12" y1="19" x2="12" y2="23"></line>
+                            <line x1="8" y1="23" x2="16" y2="23"></line>
+                        </svg>
+                        <span id="voiceBtnText">Voice Input</span>
+                    </button>
+                </div>
+
+                <script>
+                    const voiceBtn = document.getElementById('voiceInputBtn');
+                    const textarea = document.getElementById('userAnswerTextarea');
+                    const btnText = document.getElementById('voiceBtnText');
+
+                    // Voice Input for Answers
+                    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                        const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                        const recognition = new Recognition();
+                        // Use continuous = false to bypass the Chrome bug where continuous mode hangs silently
+                        recognition.continuous = false; 
+                        recognition.interimResults = true;
+                        // Explicitly set language to prevent silent failures on some locales
+                        recognition.lang = 'en-US'; 
+
+                        let isListening = false;
+                        let fullTranscript = ''; // Stores all finalized text across sessions
+
+                        // Detailed Event Hooks for Debugging & User Feedback
+                        recognition.onaudiostart = () => {
+                            console.log('Audio capturing started');
+                        };
+                        
+                        recognition.onspeechstart = () => {
+                            console.log('Speech detected');
+                            if (isListening) {
+                                btnText.textContent = "Hearing you...";
+                                voiceBtn.style.color = '#10B981'; // Green to show it hears something
+                                voiceBtn.style.borderColor = '#10B981';
+                            }
+                        };
+                        
+                        recognition.onspeechend = () => {
+                            console.log('Speech stopped');
+                            if (isListening) {
+                                btnText.textContent = "Processing...";
+                                voiceBtn.style.color = 'var(--accent)';
+                                voiceBtn.style.borderColor = 'var(--accent)';
+                            }
+                        };
+                        
+                        recognition.onnomatch = () => {
+                            console.log('No match found for speech');
+                        };
+
+                        voiceBtn.onclick = () => {
+                            if (!isListening) {
+                                fullTranscript = textarea.value.trim();
+                                if (fullTranscript.length > 0) fullTranscript += ' ';
+                                
+                                try {
+                                    isListening = true;
+                                    recognition.start();
+                                    voiceBtn.style.borderColor = 'var(--accent)';
+                                    voiceBtn.style.color = 'var(--accent)';
+                                    btnText.textContent = "Listening...";
+                                } catch(e) {
+                                    console.error("Recognition start error: ", e);
+                                    isListening = false;
+                                    btnText.textContent = "Mic Error";
+                                    setTimeout(() => btnText.textContent = "Voice Input", 2000);
+                                }
+                            } else {
+                                isListening = false; // Manually stopped by user
+                                recognition.stop();
+                                voiceBtn.style.borderColor = 'var(--border-light)';
+                                voiceBtn.style.color = 'var(--text-muted)';
+                                btnText.textContent = "Voice Input";
+                            }
+                        };
+
+                        recognition.onresult = (event) => {
+                            let interimTranscript = '';
+                            let finalTranscriptThisSession = '';
+                            
+                            for (let i = event.resultIndex; i < event.results.length; ++i) {
+                                if (event.results[i].isFinal) {
+                                    finalTranscriptThisSession += event.results[i][0].transcript;
+                                } else {
+                                    interimTranscript += event.results[i][0].transcript;
+                                }
+                            }
+                            
+                            // If we got a final result in this short burst, append it to our full history
+                            if (finalTranscriptThisSession) {
+                                fullTranscript += finalTranscriptThisSession + ' ';
+                            }
+                            
+                            // Update the text area with the finalized history + whatever is currently being spoken
+                            textarea.value = (fullTranscript + interimTranscript).trim();
+                        };
+
+                        recognition.onend = () => {
+                            // If the user didn't click stop, but the browser stopped listening (because continuous=false), restart it!
+                            if (isListening) {
+                                try {
+                                    recognition.start();
+                                } catch(e) {
+                                    isListening = false;
+                                    voiceBtn.style.borderColor = 'var(--border-light)';
+                                    voiceBtn.style.color = 'var(--text-muted)';
+                                    btnText.textContent = "Voice Input";
+                                }
+                            } else {
+                                voiceBtn.style.borderColor = 'var(--border-light)';
+                                voiceBtn.style.color = 'var(--text-muted)';
+                                btnText.textContent = "Voice Input";
+                            }
+                        };
+
+                        recognition.onerror = (event) => {
+                            console.error("Speech recognition error:", event.error);
+                            if (event.error === 'no-speech') {
+                                // Ignore no-speech, onend will restart it if isListening is true
+                                return; 
+                            }
+                            
+                            isListening = false; // Abort on real errors
+                            btnText.textContent = "Error: " + event.error;
+                            setTimeout(() => {
+                                if (!isListening) btnText.textContent = "Voice Input";
+                            }, 3000);
+                            
+                            recognition.stop();
+                        };
+                    } else {
+                        voiceBtn.style.display = 'none';
+                    }
+
+                    // Text to Speech for Question
+                    const playBtn = document.getElementById('playQuestionBtn');
+                    const questionText = document.getElementById('questionText');
+                    const voiceSelect = document.getElementById('voiceSelect');
+                    let voices = [];
+                    
+                    if (playBtn && questionText && 'speechSynthesis' in window) {
+                        const populateVoices = () => {
+                            voices = window.speechSynthesis.getVoices();
+                            if (voiceSelect) {
+                                voiceSelect.innerHTML = '<option value="">Default Voice</option>';
+                                voices.forEach((voice, i) => {
+                                    const option = document.createElement('option');
+                                    let shortName = voice.name.replace('Microsoft ', '').replace('Desktop', '').trim();
+                                    option.textContent = `${shortName} (${voice.lang})`;
+                                    option.value = i;
+                                    voiceSelect.appendChild(option);
+                                });
+                            }
+                        };
+                        
+                        populateVoices();
+                        if (window.speechSynthesis.onvoiceschanged !== undefined) {
+                            window.speechSynthesis.onvoiceschanged = populateVoices;
+                        }
+
+                        playBtn.onclick = () => {
+                            window.speechSynthesis.cancel();
+                            const textContent = questionText.textContent || questionText.innerText;
+                            const utterance = new SpeechSynthesisUtterance(textContent);
+                            
+                            if (voiceSelect && voiceSelect.value !== '') {
+                                utterance.voice = voices[voiceSelect.value];
+                            }
+                            
+                            window.speechSynthesis.speak(utterance);
+                        };
+                    } else {
+                        if (playBtn) playBtn.style.display = 'none';
+                        if (voiceSelect) voiceSelect.style.display = 'none';
+                    }
+                </script>
+
+                <button type="submit" name="submit_answer" value="1" class="btn btn-primary press-btn no-hover"
+                    style="width: auto; min-width: 200px; padding: 0.8rem 2rem; margin: 0 auto; display: block; font-size: 0.9rem; border-radius: 8px;">
+                    SUBMIT ANSWER &rarr;
+                </button>
+            </form>
+
+            {% else %}
+            <!-- SETUP MODE -->
+            <form method="POST" class="interview-form">
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <h2 style="margin-bottom: 0.5rem;">Config</h2>
+                    <p style="color: var(--text-muted);">Select a topic to begin your 10-question adaptive exam.</p>
+                </div>
+
+                <div style="margin-bottom: 2rem;">
+                    <label style="display: block; margin-bottom: 0.8rem; color: var(--text-muted);">Topic</label>
+                    <div class="custom-dropdown" id="topicDropdown" tabindex="0">
+                        <input type="hidden" name="topic" id="topicInput" value="Python">
+                        <div class="dropdown-header">
+                            <span id="topicDisplay">Python</span>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                        <ul class="dropdown-list">
+                            <li class="topic-dropdown-item active" data-value="Python">Python</li>
+                            <li class="topic-dropdown-item" data-value="Java">Java</li>
+                            <li class="topic-dropdown-item" data-value="C++">C++</li>
+                            <li class="topic-dropdown-item" data-value="C">C</li>
+                            <li class="topic-dropdown-item" data-value="JavaScript">JavaScript</li>
+                            <li class="topic-dropdown-item" data-value="HTML/CSS">HTML/CSS</li>
+                            <li class="topic-dropdown-item" data-value="SQL">SQL</li>
+                            <li class="topic-dropdown-item" data-value="Algorithms">Algorithms</li>
+                            <li class="topic-dropdown-item" data-value="System Design">System Design</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <script>
+                    document.addEventListener('DOMContentLoaded', () => {
+                        const dropdown = document.getElementById('topicDropdown');
+                        if(dropdown) {
+                            const header = dropdown.querySelector('.dropdown-header');
+                            const items = dropdown.querySelectorAll('.topic-dropdown-item');
+                            const input = document.getElementById('topicInput');
+                            const display = document.getElementById('topicDisplay');
+                            
+                            header.addEventListener('click', (e) => {
+                                e.stopPropagation();
+                                dropdown.classList.toggle('open');
+                            });
+                            
+                            items.forEach(item => {
+                                item.addEventListener('click', (e) => {
+                                    e.stopPropagation();
+                                    items.forEach(i => i.classList.remove('active'));
+                                    item.classList.add('active');
+                                    input.value = item.getAttribute('data-value');
+                                    display.textContent = item.textContent;
+                                    dropdown.classList.remove('open');
+                                });
+                            });
+                            
+                            document.addEventListener('click', (e) => {
+                                if (!dropdown.contains(e.target)) {
+                                    dropdown.classList.remove('open');
+                                }
+                            });
+                        }
+                    });
+                </script>
+
+                <div
+                    style="background: #FEF08A; border: 3px solid #000; padding: 1rem; margin-bottom: 2rem; border-radius: 8px; box-shadow: 4px 4px 0px #000;">
+                    <p style="margin: 0; font-size: 0.95rem; color: #000; font-weight: 600;">
+                        <strong>Note:</strong> Questions will adapt to your skill level.
+                        Beginners will get simpler code tasks, while experts will face complex scenarios.
+                    </p>
+                </div>
+
+                <button type="submit" name="start_exam" value="1" class="btn btn-primary press-btn no-hover"
+                    style="width: auto; min-width: 200px; padding: 0.8rem 2rem; margin: 0 auto; display: block; font-size: 0.9rem; border-radius: 8px;">
+                    START MOCK EXAM
+                </button>
+            </form>
+            {% endif %}
+
+        </div>
+    </div>
+    {% endblock %}

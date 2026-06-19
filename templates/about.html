@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %} About - PREPWISE{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <!-- Hero Section -->
+    <div
+        style="background: linear-gradient(135deg, rgba(88, 28, 135, 0.2), rgba(13, 110, 253, 0.1)); padding: 6rem 2rem; text-align: center; border-radius: 20px; margin-bottom: 4rem; position: relative; overflow: hidden;">
+        <div
+            style="position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle at center, rgba(124, 58, 237, 0.1) 0%, transparent 70%); animation: rotate 20s linear infinite;">
+        </div>
+
+        <div style="position: relative; z-index: 2;">
+            <h1 class="glow-text" style="font-size: 3.5rem; margin-bottom: 1.5rem;">Redefining Career Prep</h1>
+            <p style="font-size: 1.4rem; color: var(--text-muted); max-width: 700px; margin: 0 auto; line-height: 1.6;">
+                We are bridging the gap between potential and opportunity with the power of Artificial Intelligence.
+            </p>
+        </div>
+    </div>
+
+    <!-- Mission Section -->
+    <div class="wide-container"
+        style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; margin-bottom: 6rem;">
+        <div>
+            <h2 style="font-size: 2.5rem; margin-bottom: 1.5rem; color: var(--primary);">Our Mission</h2>
+            <p style="font-size: 1.1rem; line-height: 1.8; color: var(--text-muted); margin-bottom: 1.5rem;">
+                At PREPWISE, we believe that elite career coaching shouldn't be a privilege for the few.
+                Our mission is to democratize effective interview preparation and skill building through technology.
+            </p>
+            <p style="font-size: 1.1rem; line-height: 1.8; color: var(--text-muted);">
+                By leveraging advanced neural networks, we provide personalized, data-driven insights that adapt to your
+                unique learning curve, ensuring you walk into your next interview with unshakeable confidence.
+            </p>
+        </div>
+        <div
+            style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-light); border-radius: 16px; padding: 2rem; position: relative;">
+            <div
+                style="position: absolute; top: 1rem; right: 1rem; width: 12px; height: 12px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 10px #22c55e;">
+            </div>
+            <code style="display: block; color: var(--accent); white-space: pre-wrap;">
+class Mission(Objective):
+    def __init__(self):
+        self.focus = "You"
+        self.tool = "AI"
+    
+    def execute(self):
+        optimize_skills()
+        boost_confidence()
+        return "Career Success"
+            </code>
+        </div>
+    </div>
+
+    <!-- Key Features Pillars -->
+    <div style="text-align: center; margin-bottom: 6rem;">
+        <h2 style="font-size: 2.5rem; margin-bottom: 3rem;">Why Choose PREPWISE?</h2>
+        <div class="dashboard-grid">
+            <div class="card animate-in delay-1">
+                <div style="font-size: 2.5rem; margin-bottom: 1rem;">🤖</div>
+                <h3>AI Mock Interviews</h3>
+                <p style="color: var(--text-muted);">Experience real-time, non-judgmental feedback from our advanced AI
+                    interviewer.</p>
+            </div>
+            <div class="card animate-in delay-2">
+                <div style="font-size: 2.5rem; margin-bottom: 1rem;">📄</div>
+                <h3>Neural Resume Scan</h3>
+                <p style="color: var(--text-muted);">Beat the ATS systems with our deep-learning based resume
+                    optimization.</p>
+            </div>
+            <div class="card animate-in delay-3">
+                <div style="font-size: 2.5rem; margin-bottom: 1rem;">📈</div>
+                <h3>Adaptive Roadmaps</h3>
+                <p style="color: var(--text-muted);">Skill paths that evolve as you learn, ensuring you never waste
+                    time.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vision / Future -->
+    <div
+        style="text-align: center; padding: 4rem; background: var(--surface); border-radius: 20px; border: 1px solid var(--border-light);">
+        <h2 style="margin-bottom: 1.5rem;">Join the Future of Work</h2>
+        <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto 2rem auto; font-size: 1.1rem;">
+            We are building a world where talent dictates success, not connections. Be part of the revolution.
+        </p>
+        <a href="{{ url_for('register') }}" class="btn btn-primary"
+            style="padding: 0.8rem 2.5rem; font-size: 1.1rem;">Start Your Journey</a>
+    </div>
+
+</div>
+
+<style>
+    @keyframes rotate {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+</style>
+{% endblock %}

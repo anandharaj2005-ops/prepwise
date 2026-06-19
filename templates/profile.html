@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="col-lg-8">
+        <div class="card shadow-lg border-0 animate-in" style="transform-origin: center;">
+            <div class="card-header bg-dark text-white p-4">
+                <h4 class="mb-0 gradient-text text-center" style="font-size: 2rem;">My Profile</h4>
+            </div>
+
+            <div class="card-body p-5">
+                {% if all_badges %}
+                <div
+                    style="margin-bottom: 3rem; text-align: center; background: rgba(255,255,255,0.02); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-light);">
+                    <h5
+                        style="color: var(--text-muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 1rem;">
+                        Earned Achievements</h5>
+                    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                        {% for badge in all_badges %}
+                        <div title="{{ badge }}"
+                            style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem; width: 100px;">
+                            <div
+                                style="font-size: 2rem; background: rgba(16, 185, 129, 0.1); width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--accent); position: relative;">
+                                🎖️
+                                <div
+                                    style="position: absolute; top: -5px; right: -5px; width: 15px; height: 15px; background: var(--accent); border-radius: 50%; border: 2px solid var(--bg-dark);">
+                                </div>
+                            </div>
+                            <span style="font-size: 0.7rem; color: var(--text-muted); line-height: 1.2;">{{ badge
+                                }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Profile Edit Form -->
+                <form action="{{ url_for('update_profile') }}" method="POST">
+
+                    <!-- Username -->
+                    <div class="mb-5" style="margin-bottom: 4rem !important;">
+                        <label class="form-label fw-bold"
+                            style="color: var(--primary); font-size: 1.5rem; margin-bottom: 2rem; display: block;">USERNAME</label>
+                        <input type="text" name="username" class="form-control form-control-lg"
+                            value="{{ current_user.username }}" required
+                            style="font-size: 1.3rem; padding: 1.5rem; border-radius: 12px;">
+                        <div class="form-text mt-3"><i class="fas fa-info-circle"></i> Changing username will update it
+                            instantly.</div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-5" style="margin-bottom: 4rem !important;">
+                        <label class="form-label fw-bold"
+                            style="color: var(--primary); font-size: 1.5rem; margin-bottom: 2rem; display: block;">EMAIL
+                            ADDRESS</label>
+                        <input type="email" class="form-control form-control-lg" value="{{ current_user.email }}"
+                            disabled
+                            style="opacity: 0.7; cursor: not-allowed; font-size: 1.3rem; padding: 1.5rem; border-radius: 12px;">
+                        <div class="form-text mt-3">Contact support to change email.</div>
+                    </div>
+
+                    <div class="row" style="margin-bottom: 3rem;">
+                        <div class="col-md-6 mb-5">
+                            <label class="form-label text-muted" style="font-size: 1rem; margin-bottom: 1.5rem;">New
+                                Password</label>
+                            <div class="password-container">
+                                <input type="password" name="new_password" id="newPasswordInput" class="form-control"
+                                    placeholder="Leave blank to keep current"
+                                    style="font-size: 1.2rem; padding: 1.2rem; border-radius: 10px;">
+                                <button type="button" class="password-toggle"
+                                    onclick="toggleVisibility('newPasswordInput', this)">
+                                    <svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-5">
+                            <label class="form-label text-muted" style="font-size: 1rem; margin-bottom: 1.5rem;">Confirm
+                                New Password</label>
+                            <div class="password-container">
+                                <input type="password" name="confirm_password" id="confirmPasswordInput"
+                                    class="form-control" placeholder="Confirm new password"
+                                    style="font-size: 1.2rem; padding: 1.2rem; border-radius: 10px;">
+                                <button type="button" class="password-toggle"
+                                    onclick="toggleVisibility('confirmPasswordInput', this)">
+                                    <svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <script>
+                        function toggleVisibility(inputId, btn) {
+                            const input = document.getElementById(inputId);
+                            const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+                            input.setAttribute('type', type);
+
+                            btn.innerHTML = type === 'password'
+                                ? `<svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                  </svg>`
+                                : `<svg class="eye-off-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                                  </svg>`;
+                        }
+                    </script>
+
+                    <div class="d-flex justify-content-center align-items-center mt-5 gap-4"
+                        style="margin-top: 4rem !important;">
+                        <a href="{{ url_for('jobs') }}" class="btn btn-secondary px-5 py-3"
+                            style="font-size: 1.1rem; border-radius: 10px;">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-5 py-3"
+                            style="font-size: 1.1rem; border-radius: 10px; min-width: 200px;">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,10 @@
+Flask
+openai>=1.0.0
+python-dotenv
+python-docx
+PyPDF2
+werkzeug
+Flask-Mail
+Flask-Login
+firebase-admin
+gunicorn
